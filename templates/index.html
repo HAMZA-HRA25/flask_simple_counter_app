@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compteur Simple</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        .container {
+            text-align: center;
+            padding: 40px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+        }
+        h1 {
+            margin-bottom: 24px;
+            font-size: 2.5em;
+            color: #1a1a1a;
+        }
+        #countDisplay {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #007bff;
+            display: block;
+            min-width: 100px;
+        }
+        #incrementBtn {
+            padding: 12px 28px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+        }
+        #incrementBtn:hover {
+            background-color: #0056b3;
+        }
+        #incrementBtn:active {
+            transform: scale(0.98);
+            background-color: #004a99;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Compteur</h1>
+        <span id="countDisplay">0</span>
+        <button id="incrementBtn">Incrémenter</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const countDisplay = document.getElementById('countDisplay');
+            const incrementBtn = document.getElementById('incrementBtn');
+
+            // Fonction pour récupérer et afficher la valeur du compteur
+            const fetchCount = () => {
+                fetch('/count')
+                    .then(response => response.json())
+                    .then(data => {
+                        countDisplay.textContent = data.count;
+                    })
+                    .catch(error => console.error('Erreur lors de la récupération du compteur:', error));
+            };
+
+            // Écouteur d'événement pour le bouton d'incrémentation
+            incrementBtn.addEventListener('click', () => {
+                fetch('/increment', {
+                    method: 'POST'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Si la requête POST réussit, on met à jour l'affichage
+                        return fetchCount();
+                    }
+                    throw new Error('La requête d\'incrémentation a échoué.');
+                })
+                .catch(error => console.error('Erreur lors de l\'incrémentation:', error));
+            });
+
+            // Récupérer la valeur initiale au chargement de la page
+            fetchCount();
+        });
+    </script>
+</body>
+</html>
